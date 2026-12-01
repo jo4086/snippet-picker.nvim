@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lua lint
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Luacheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua-check
+      - run: npx --yes @johnnymorganz/stylua-bin@2.3.1 --check lua tests
+      - run: luacheck lua tests
+  integration:
+    name: Neovim ${{ matrix.neovim }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        neovim: [v0.11.3, v0.12.7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: rhysd/action-setup-vim@v1
+        with:
+          neovim: true
+          version: ${{ matrix.neovim }}
+      - uses: actions/checkout@v4
+        with:
+          repository: L3MON4D3/LuaSnip
+          ref: 0abc8f390b278c3b4aabc4c004ac8a088b65cf24
+          path: .deps/LuaSnip
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: folke/snacks.nvim
+          ref: ad9ede6a9cddf16cedbd31b8932d6dcdee9b716e
+          path: .deps/snacks.nvim
+          persist-credentials: false
+      - run: bash tests/run.sh "$PWD/.deps/LuaSnip" "$PWD/.deps/snacks.nvim"
+  required:
+    name: CI required
+    runs-on: ubuntu-24.04
+    if: ${{ always() }}
+    needs: [lint, integration]
+    steps:
+      - run: |
+          test "$LINT_RESULT" = success
+          test "$INTEGRATION_RESULT" = success
+        env:
+          LINT_RESULT: ${{ needs.lint.result }}
+          INTEGRATION_RESULT: ${{ needs.integration.result }}

@@ -1,0 +1,45 @@
+*snippet-picker.txt*    Browse LuaSnip snippets with Snacks Picker
+
+INTRODUCTION                                         *snippet-picker*
+
+Snippet Picker lists registered LuaSnip snippets available to the current
+buffer. Search by trigger, name, description, or filetype. The Preview pane
+shows the snippet text, and Details shows its metadata.
+
+Requires Neovim 0.11.3+, LuaSnip, and Snacks.nvim. The repository README
+covers lazy.nvim, vim.pack (Neovim 0.12+), and manual package installation.
+
+USAGE                                                *snippet-picker-usage*
+
+Open the picker from a user mapping or with: >lua
+  require("snippet-picker").open()
+<
+<CR>    Expand the selected snippet in the original editing window.
+<C-y>   Copy the selected snippet's preview text to the + register.
+
+The opening mapping belongs to your configuration. Configure snippet
+loaders in your LuaSnip setup. Copy preserves any placeholders in the
+preview text and uses the provider described in |clipboard|.
+
+CONFIGURATION                                        *snippet-picker-setup*
+
+Call setup() with the options you want to override. The defaults are: >lua
+  require("snippet-picker").setup({
+    title = "Snippets",
+    layout = {
+      width = 0.9,
+      height = 0.85,
+      preview_ratio = 0.6,
+    },
+    keys = { copy = "<C-y>" },
+  })
+<
+The three layout values are fractions greater than 0 and less than 1.
+preview_ratio is the Preview pane's share of the right-hand column. Set
+keys.copy to false to disable the copy mapping.
+
+With lazy.nvim, pass the same values in the plugin spec's opts field.
+Omitted options keep their default values. Calling setup() with no arguments
+resets the options. The picker can also be opened without calling setup().
+
+vim:tw=78:ts=8:noet:ft=help:

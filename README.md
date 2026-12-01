@@ -2,7 +2,9 @@
 
 Search LuaSnip snippets available in the current buffer with Snacks Picker. Preview the snippet body and metadata, then expand the selected snippet or copy its text.
 
-![Snippets picker with a filetype search, snippet preview, and metadata](assets/picker.png)
+![Snippets picker showing the snippet list, Preview, and Details](assets/picker.png)
+
+Screenshot layout `{ width = 0.7, height = 0.7, preview_ratio = 0.65 }`.
 
 ## Requirements
 
